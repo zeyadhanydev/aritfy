@@ -9,7 +9,7 @@ A web-based, single-canvas design editor built with Next.js, React, TypeScript a
 - Typography, color, stroke, opacity, image filters and object stacking controls.
 - Undo/redo, automatic project saving, workspace resizing and zoom/pan.
 - PNG, JPEG, SVG and editable JSON export. JSON design import.
-- Optional image-generation, background-removal, uploads and Stripe subscription integrations.
+- AI image generation from a text prompt, on-device background removal, image uploads and optional Stripe subscriptions.
 
 Provider-backed features require their own server configuration. Their presence in the interface is not proof that a provider, payment flow or model is configured or has passed an integration test. This project does not implement multi-slide presentations, PDF/WebP export or ZIP/bulk export.
 
@@ -38,10 +38,6 @@ The development command uses Next.js experimental HTTPS. Read its output for the
 | `NEXT_PUBLIC_UNSPLASH_ACCESS_KEY` | Existing image-search integration configuration. |
 | `UPLOADTHING_TOKEN` | Optional UploadThing configuration. |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | Optional paid subscriptions. Configure a test environment before testing payment flows. |
-| `GOOGLE_API_KEY` or `GEMINI_API_KEY` | Optional server-side Google image-generation key. |
-| `GOOGLE_IMAGE_MODEL` | An explicitly configured, image-capable Google model. No model availability is assumed. |
-| `HUGGINGFACE_API_TOKEN` | Optional Hugging Face provider access. |
-| `GENERATE_IMAGE_MODAL_ENDPOINT`, `REMOVE_BG_MODEL`, `API_KEY` | Optional owner-configured generation/background-removal service endpoints and their API key. |
 | `DEMO_PREMIUM_USER_IDS` | Optional comma-separated internal user IDs granted app-level Demo Premium by the owner. Empty means no demo grants. |
 
 Demo Premium is an app entitlement, not a Stripe subscription. It creates no payment-provider records and does not authorize provider charges. Checkout and billing are disabled for these demo users. Remove an ID from the server allowlist to revoke its grant.
@@ -57,7 +53,7 @@ pnpm test
 pnpm build
 ```
 
-Tests cover history branching and save suppression, PNG/JPEG/SVG export paths and viewport restoration, persistence of editor property changes, demo entitlement isolation, and current/legacy invoice subscription references. They use fixtures/mocks and do not prove real payment, AI or storage integrations work. Build-time TypeScript and lint failures are not ignored.
+Tests cover history branching and save suppression, PNG/JPEG/SVG export paths and viewport restoration, persistence of editor property changes, demo entitlement isolation, and current/legacy invoice subscription references. They use fixtures/mocks and do not prove real payment or storage integrations work; the AI checks cover the free generation endpoint and the local model wiring, not provider uptime. Build-time TypeScript and lint failures are not ignored.
 
 ## Security and operations
 
@@ -85,6 +81,11 @@ Rollback the application deployment if needed, but retain the additive version t
 
 The database module is server-only. Prefer `DATABASE_URL`; the legacy public-prefixed variable remains a temporary compatibility fallback and should be renamed at the deployment configuration layer without printing its value.
 
-## No-charge sample release
+## AI features on a free route
 
-AI image generation is unavailable in this release. The editor's sample-artwork panel inserts a fixed, first-party SVG illustration and labels it as not AI-generated. It does not send a prompt to a provider, download a model or consume inference credits. Provider routes are disabled by default; do not enable them without a separate usage/cost decision and controls. Existing provider adapters are not proof of a working or no-charge AI service. Server background removal is also disabled by default.
+Both AI features run without an account, API key, card or billing, and neither uses a server route.
+
+- **Image generation** calls Pollinations' public classic endpoint (`https://image.pollinations.ai/prompt/...`) directly from the visitor's browser. It is free and keyless, and it is rate limited per network address: one image every 45 seconds, up to 768 px on the long edge, JPEG with a small provider mark, and best effort with no uptime guarantee. A 402/429 from the endpoint is shown as a clear "try again in N seconds" message. No prompt or image passes through this app's servers.
+- **Background removal** runs RMBG-1.4 (quantized ONNX, 44 MB) in a Web Worker through ONNX Runtime Web. The weights are fetched from the model's pinned public revision at first use, verified by size and SHA-256, and cached by the browser. Inference stays on the visitor's device: nothing is uploaded and no credits are spent. RMBG-1.4 is source-available for non-commercial use; see `/models/NOTICE.txt` and the BRIA license before any commercial use.
+
+There is no paid provider fallback. If the free generation endpoint is rate limited or the model download fails, the feature says so instead of degrading silently.

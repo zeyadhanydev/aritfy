@@ -26,7 +26,7 @@ function getWorker() {
     startup = new Promise<void>((resolve, reject) => {
       failStartup = reject;
       finishStartup = () => { clearTimeout(startupTimer); resolve(); };
-      startupTimer = setTimeout(() => resetWorker("The background worker did not start. Check your browser's worker support or try again."), 30_000);
+      startupTimer = setTimeout(() => resetWorker("The background worker did not start. Check your browser's worker support or try again."), 60_000);
     });
     worker.onmessage = ({ data }: MessageEvent<WorkerReply>) => {
       if (data.started) { finishStartup?.(); return; }
@@ -47,7 +47,7 @@ async function request(type: "init" | "segment", pixels?: Float32Array): Promise
   await startup;
   const id = ++counter;
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => resetWorker(type === "init" ? "The local model did not start in time. Check the download or try again." : "Background removal timed out. Try a smaller photo or another browser."), 90_000);
+    const timer = setTimeout(() => resetWorker(type === "init" ? "The local model did not start in time. Check the download or try again." : "Background removal timed out. Try a smaller photo or another browser."), type === "init" ? 180_000 : 120_000);
     pending.set(id, { resolve, reject, timer });
     target.postMessage({ id, type, pixels }, pixels ? [pixels.buffer] : []);
   });

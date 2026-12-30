@@ -20,7 +20,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
 	title: "Aritfy",
-	description: "Design editor with templates, search and saved versions",
+	description: "Design editor with templates, AI image generation and on-device background removal",
 	icons: "./logo.svg",
 };
 

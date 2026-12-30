@@ -1,7 +1,6 @@
 import {Context, Hono} from 'hono'
 import {handle} from 'hono/vercel'
 import images from './images'
-import ai from './ai'
 import users from './users'
 import  projects  from './projects'
 import { AuthConfig, initAuthConfig } from '@hono/auth-js'
@@ -21,7 +20,6 @@ const app = new Hono().basePath('/api');
 app.use('*', initAuthConfig(getAuthConfig));
 
 const routes = app.route('/images', images).
-  route('/ai', ai).
   route('/subscriptions', subscriptions).
   route('/projects', projects).
   route('/users' , users)

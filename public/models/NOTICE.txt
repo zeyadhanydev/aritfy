@@ -1,22 +1,22 @@
-U2-NetP automatic salient-object cutout model
+RMBG-1.4 automatic subject cutout model
 
-U2-Net: Going Deeper with Nested U-Structure for Salient Object Detection.
-Xuebin Qin, Zichen Zhang, Chenyang Huang, Masood Dehghan, Osmar R. Zaiane, Martin Jagersand (2020).
-Upstream: https://github.com/xuebinqin/U-2-Net
-License: Apache License 2.0. See /models/LICENSE-U2NET.txt.
+BRIA Background Removal v1.4, BRIA AI.
+Model page: https://huggingface.co/briaai/RMBG-1.4
+License: bria-rmbg-1.4, source-available for non-commercial use.
+License text: https://bria.ai/bria-huggingface-model-license-agreement/
+The quantized ONNX weights (onnx/model_quantized.onnx, 44,403,226 bytes) are fetched
+by the browser from the pinned revision da1d0783 at first use and verified with
+SHA-256 a6648479275dfd0ede0f3a8abc20aa5c437b394681b05e5af6d268250aaf40f3.
+They are not redistributed in this repository.
 
-The unchanged u2netp.onnx file is distributed by rembg, MIT license:
-https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx
-https://github.com/danielgatis/rembg
-rembg's MIT license: /models/LICENSE-REMBG.txt.
-Model length: 4,574,861 bytes.
-SHA-256: 309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8
-Verified against the checksum in rembg's upstream U2netpSession.
-
-This is the general u2netp model, not the separately trained portrait-sketch model.
-The small model produces a foreground alpha mask. Its result is approximate, particularly for fine hair, transparent objects and cluttered scenes.
+The model produces a foreground alpha mask. Its result is approximate for fine hair,
+transparent objects and cluttered scenes, so the editor always shows a preview before
+the cutout is added to a design.
 
 Runtime: ONNX Runtime Web 1.22.0, Microsoft Corporation, MIT.
 See /onnx/LICENSE.txt, /onnx/NOTICE.txt and /onnx/ThirdPartyNotices.txt.
-The runtime notices were retained from the upstream v1.22.0 distribution.
-Images are processed locally in a Web Worker using CPU/WebAssembly. There is no AI inference service, API key, per-image credit charge or external-provider fallback in this feature.
+The runtime notices are retained from the upstream v1.22.0 distribution.
+
+Images are processed locally in a Web Worker using CPU/WebAssembly. There is no AI
+inference service, API key, per-image credit charge or external-provider fallback in
+this feature.
