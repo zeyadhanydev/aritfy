@@ -69,10 +69,13 @@ export function insertMissingImagePlaceholders(expected: unknown, canvas: fabric
             left, top, width, height,
             fill: "#f4f4f5", stroke: "#a1a1aa", strokeWidth: 2, strokeDashArray: [8, 6],
         }));
-        // A fixed-size corner badge stays readable whatever size the box is.
+        // Corner badge sized to the box so it still reads when the design is
+        // zoomed out to fit the screen.
         canvas.add(new fabric.Text(MISSING_IMAGE_PLACEHOLDER, {
-            left: left + 8, top: top + 8, fontSize: 18, fill: "#3f3f46",
-            backgroundColor: "rgba(255,255,255,0.92)", selectable: false, evented: false,
+            left: left + 12, top: top + 12,
+            fontSize: Math.max(24, Math.min(64, Math.round(height / 5))),
+            fill: "#3f3f46", backgroundColor: "rgba(255,255,255,0.92)",
+            selectable: false, evented: false,
         }));
         inserted += 1;
     }
