@@ -53,7 +53,7 @@ export const Sidebar = ({ activeTool, onChangeActiveTool }: SidebarProps) => {
 				/>
 				<SidebarItem
 					icon={Sparkles}
-					label="Sample art"
+					label="AI image"
 					isActive={activeTool === "ai"}
 					onClick={() => onChangeActiveTool("ai")}
 				/>
