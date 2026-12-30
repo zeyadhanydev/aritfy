@@ -113,6 +113,9 @@ export const buildEditor = ({
 		center(object);
 		canvas.add(object);
 		canvas.setActiveObject(object);
+		// Fabric queues a render on add; force one so an inserted image is never
+		// left unpainted until the next interaction.
+		canvas.requestRenderAll();
 	};
 	return {
 		savePng,
