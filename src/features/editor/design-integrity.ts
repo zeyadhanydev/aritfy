@@ -1,3 +1,5 @@
+import { fabric } from "fabric";
+
 type DesignNode = { objects?: unknown[]; backgroundImage?: unknown; overlayImage?: unknown };
 
 function objectCount(value: unknown): number {
@@ -33,4 +35,44 @@ export function portableDesign(value: unknown, origin = typeof window === 'undef
         } catch { /* An unrelated image source is left untouched. */ }
     }
     return result;
+}
+
+type StoredObject = { type?: string; left?: number; top?: number; width?: number; height?: number; scaleX?: number; scaleY?: number };
+
+export const MISSING_IMAGE_PLACEHOLDER = "Image could not be loaded";
+export const MISSING_IMAGES_WARNING = "A layer in this design could not be loaded. A marked box stands in for it so the rest of the design opens; saving replaces that layer with the box.";
+
+function sameSlot(object: fabric.Object, node: StoredObject): boolean {
+    if ((node.type ?? "") !== object.type) return false;
+    return Math.abs((node.left ?? 0) - (object.left ?? 0)) < 1 && Math.abs((node.top ?? 0) - (object.top ?? 0)) < 1;
+}
+
+// Fabric silently omits an image it could not decode, which leaves a hole in the
+// design. Put a visible, selectable box in that hole instead of refusing to open
+// the whole project: the rest of the design stays usable and the gap is obvious.
+export function insertMissingImagePlaceholders(expected: unknown, canvas: fabric.Canvas): number {
+    if (!expected || typeof expected !== "object") return 0;
+    const stored = (expected as { objects?: StoredObject[] }).objects;
+    if (!Array.isArray(stored)) return 0;
+    const loaded = canvas.getObjects();
+    const matched = new Set<fabric.Object>();
+    let inserted = 0;
+    for (const node of stored) {
+        const match = loaded.find(object => !matched.has(object) && sameSlot(object, node));
+        if (match) { matched.add(match); continue; }
+        if ((node.type ?? "") !== "image") continue;
+        const left = node.left ?? 0;
+        const top = node.top ?? 0;
+        const width = Math.max(40, (node.width ?? 0) * (node.scaleX ?? 1));
+        const height = Math.max(40, (node.height ?? 0) * (node.scaleY ?? 1));
+        canvas.add(new fabric.Rect({
+            left, top, width, height,
+            fill: "#f4f4f5", stroke: "#a1a1aa", strokeWidth: 2, strokeDashArray: [8, 6],
+        }));
+        canvas.add(new fabric.Text(MISSING_IMAGE_PLACEHOLDER, {
+            left: left + 12, top: top + 12, fontSize: 18, fill: "#52525b", selectable: false, evented: false,
+        }));
+        inserted += 1;
+    }
+    return inserted;
 }
