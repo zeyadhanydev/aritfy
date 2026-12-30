@@ -33,9 +33,19 @@ export const RemoveBgSidebar = ({ activeTool, onChangeActiveTool, editor }: Prop
 	const add = async () => {
 		if (!imageUrl || !editor || added) return;
 		setAdded(true);
-		// Hand the canvas a blob URL rather than a megabyte-long data URL.
-		const blobUrl = URL.createObjectURL(await (await fetch(imageUrl)).blob());
-		editor.addImage(blobUrl);
+		// The full-resolution PNG stays available for download, but the canvas
+		// gets a much smaller alpha WebP: a multi-hundred-KB PNG data URL fails
+		// to load in the editor's image layer.
+		const blob = await (await fetch(imageUrl)).blob();
+		const bitmap = await createImageBitmap(blob);
+		const canvas = document.createElement("canvas");
+		canvas.width = bitmap.width;
+		canvas.height = bitmap.height;
+		canvas.getContext("2d")?.drawImage(bitmap, 0, 0);
+		const encoded = await new Promise<Blob | null>((resolve) =>
+			canvas.toBlob(resolve, "image/webp", 0.92),
+		);
+		editor.addImage(URL.createObjectURL(encoded ?? blob));
 	};
 
 	return (
