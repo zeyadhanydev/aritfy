@@ -211,6 +211,9 @@ export const buildEditor = ({
 			});
 		},
 		addImage: (value: string) => {
+			// Data and blob URLs are already same-origin: asking for CORS on them
+			// makes some browsers drop the image instead of drawing it.
+			const remote = !/^(data|blob):/i.test(value);
 			fabric.Image.fromURL(
 				value,
 				(image) => {
@@ -219,9 +222,7 @@ export const buildEditor = ({
 					image.scaleToHeight(workspace?.height || 0);
 					addToCanvas(image);
 				},
-				{
-					crossOrigin: "anonymous",
-				},
+				remote ? { crossOrigin: "anonymous" } : undefined,
 			);
 		},
 		delete: () => {

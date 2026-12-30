@@ -30,10 +30,12 @@ export const RemoveBgSidebar = ({ activeTool, onChangeActiveTool, editor }: Prop
 		await removeBackground(imageSrc);
 	};
 
-	const add = () => {
+	const add = async () => {
 		if (!imageUrl || !editor || added) return;
-		editor.addImage(imageUrl);
 		setAdded(true);
+		// Hand the canvas a blob URL rather than a megabyte-long data URL.
+		const blobUrl = URL.createObjectURL(await (await fetch(imageUrl)).blob());
+		editor.addImage(blobUrl);
 	};
 
 	return (
