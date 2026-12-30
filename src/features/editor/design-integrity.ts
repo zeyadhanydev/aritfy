@@ -39,7 +39,7 @@ export function portableDesign(value: unknown, origin = typeof window === 'undef
 
 type StoredObject = { type?: string; left?: number; top?: number; width?: number; height?: number; scaleX?: number; scaleY?: number };
 
-export const MISSING_IMAGE_PLACEHOLDER = "Image could not be loaded";
+export const MISSING_IMAGE_PLACEHOLDER = "Missing image";
 export const MISSING_IMAGES_WARNING = "A layer in this design could not be loaded. A marked box stands in for it so the rest of the design opens; saving replaces that layer with the box.";
 
 function sameSlot(object: fabric.Object, node: StoredObject): boolean {
@@ -73,7 +73,7 @@ export function insertMissingImagePlaceholders(expected: unknown, canvas: fabric
         // zoomed out to fit the screen.
         canvas.add(new fabric.Text(MISSING_IMAGE_PLACEHOLDER, {
             left: left + 12, top: top + 12,
-            fontSize: Math.max(24, Math.min(64, Math.round(height / 5))),
+            fontSize: Math.max(24, Math.min(64, Math.round(height / 5), Math.round(width / 8))),
             fill: "#3f3f46", backgroundColor: "rgba(255,255,255,0.92)",
             selectable: false, evented: false,
         }));
