@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { fabric } from "fabric";
 import { JSON_KEYS } from "../types";
-import { designIsComplete, INCOMPLETE_DESIGN_MESSAGE, normalizeDesignForLoad } from "../design-integrity";
+import { toast } from "sonner";
+import { designIsComplete, INCOMPLETE_DESIGN_MESSAGE, insertMissingImagePlaceholders, MISSING_IMAGES_WARNING, normalizeDesignForLoad } from "../design-integrity";
 
 interface UseLoadStateProps {
 	autoZoom: () => void;
@@ -36,10 +37,18 @@ export const useLoadState = ({
                 if (!parsedData || !Array.isArray(parsedData.objects)) throw new Error("Invalid design data");
 
 				canvas.loadFromJSON(parsedData, () => {
-					const loaded = canvas.toJSON(JSON_KEYS);
+					let loaded = canvas.toJSON(JSON_KEYS);
                     if (!designIsComplete(parsedData, loaded)) {
-                        setLoadError(INCOMPLETE_DESIGN_MESSAGE);
-                        return;
+                        // Prefer opening the design with a marked placeholder over
+                        // refusing to open it at all.
+                        let repaired = 0;
+                        try { repaired = insertMissingImagePlaceholders(parsedData, canvas); } catch { repaired = 0; }
+                        if (repaired === 0) {
+                            setLoadError(INCOMPLETE_DESIGN_MESSAGE);
+                            return;
+                        }
+                        toast.warning(MISSING_IMAGES_WARNING);
+                        loaded = canvas.toJSON(JSON_KEYS);
                     }
                     const currentState = JSON.stringify(loaded);
 					if (canvasHistory.current) {
